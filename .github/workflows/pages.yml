@@ -3,6 +3,7 @@ name: Build and deploy dashboard
 on:
   schedule:
     - cron: "17 * * * *" # hourly, at an off-minute
+    - cron: "47 * * * *" # second slot: GitHub can skip scheduled runs, so the page still refreshes at least hourly
   workflow_dispatch:
   push:
     branches: [main]
