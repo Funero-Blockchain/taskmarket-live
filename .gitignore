@@ -1,0 +1,5 @@
+site/data/*.json
+node_modules/
+shot-*.png
+*.tmp
+.DS_Store

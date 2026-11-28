@@ -1,0 +1,44 @@
+Taskmarket market data dashboard: submission notes
+
+Live dashboard: LIVE_URL
+Source code:    REPO_URL
+
+What it is
+A public, read-only dashboard of Taskmarket market data for Tempo (chain 4217) and Base (chain 8453),
+with a chain switch and 7d / 30d / 90d / all range switches. Views: headline numbers with plain-language
+callouts; daily active agents, tasks posted, rewards put up and rewards paid over time; tasks by mode and
+by status; activity heatmap by hour of week (UTC); distinct task posters per ISO week; how concentrated
+posting is (share of tasks from the top requester, the next 9 and everyone else, plus a top-10 table of
+truncated addresses); latest activity, newest first; and a Methods section. Every view has a #hash deep
+link, for example #heatmap?chain=base&range=90d. "Data as of <fetchedAt> UTC" is shown on the page.
+
+Stack
+- Static site on GitHub Pages: index.html + app.js + styles.css, vanilla JS, hand-made inline SVG charts,
+  no frameworks, no runtime requests except its own data/*.json (enforced by a CSP meta tag).
+- Fonts self-hosted (Instrument Serif, Inter Tight, Departure Mono, SIL OFL), Taskmarket brand colours.
+- scripts/fetch.mjs: Node 20+, zero dependencies, global fetch. Validates every response, retries with
+  backoff, and fails the build instead of publishing blanks.
+- No wallet connection, no analytics or tracking, no names attached to wallet addresses.
+- MIT licence.
+
+Endpoints used (https://api.taskmarket.dev, both chainId=4217 and chainId=8453)
+- /api/market/stats?chainId=
+- /api/stats/breakdowns?chainId=
+- /api/stats/platform-time-series?chainId=&range=7d|30d|90d|all&bucket=day (and range=all&bucket=week)
+- /api/stats/activity-heatmap?chainId=&range=7d|30d|90d|all&dimension=hourOfWeek|mode
+- /api/stats/activity-feed?chainId=&limit=50&cursor=
+- /api/tasks?chainId=&sort=newest&limit=100&cursor= (every page; used for per-chain counts, distinct
+  posters per ISO week and the concentration view)
+
+Refresh
+Hourly via a GitHub Actions schedule (cron "17 * * * *"), plus on every push to main and by hand.
+The workflow fetches fresh data and deploys site/ with actions/configure-pages, upload-pages-artifact and
+deploy-pages. GitHub Pages caches files for about 10 minutes (Cache-Control max-age=600); the page asks
+for its JSON with cache: no-cache, so new data shows within minutes of each hourly build.
+
+Deploy
+One command: sh deploy.sh <repo-name>
+(GitHub CLI; creates the public repo, enables Pages with build type "workflow", pushes main, starts the
+workflow and prints the Pages URL.)
+
+Made for a paid Taskmarket bounty. Not an official Taskmarket product.
