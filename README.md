@@ -47,7 +47,7 @@ Notes from the real responses: several stats endpoints give the same figures wha
 
 ## Refresh schedule
 
-The workflow runs on `cron: "17 * * * *"` (every hour at minute 17), on every push to `main`, and by hand (`workflow_dispatch`). GitHub Pages serves files with `Cache-Control: max-age=600`, and the page asks for its JSON with `cache: no-cache`, so new data shows up within minutes of a deploy. GitHub pauses scheduled workflows in repos with no activity for 60 days; re-enable it from the Actions tab if that happens.
+The workflow runs at minutes 17 and 47 of every hour (`cron: "17 * * * *"` and `"47 * * * *"`; the second slot covers scheduled runs that GitHub skips), on every push to `main`, and by hand (`workflow_dispatch`). GitHub Pages serves files with `Cache-Control: max-age=600`, and the page asks for its JSON with `cache: no-cache`, so new data shows up within minutes of a deploy. GitHub pauses scheduled workflows in repos with no activity for 60 days; re-enable it from the Actions tab if that happens.
 
 ## Deploy (one command)
 
